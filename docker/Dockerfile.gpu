@@ -1,0 +1,20 @@
+# Optional GPU variant (Pascal/Volta cards; the 2017 TensorFlow 1.4.1 needs
+# CUDA 8.0 + cuDNN 6, which do not support Ampere or newer).
+#
+#   docker build -t button_recognition:demo .
+#   docker build -t button_recognition:gpu -f docker/Dockerfile.gpu \
+#     --build-arg BASE=button_recognition:demo docker
+#   docker run --rm --init --gpus all -e MODE=all -v <out>:/out button_recognition:gpu
+ARG BASE=button_recognition:demo
+FROM ${BASE}
+USER root
+RUN set -e; mkdir -p /opt/cuda8; cd /opt/cuda8; \
+    for p in cudatoolkit-8.0-3 cudnn-6.0.21-cuda8.0_0; do \
+      curl -fsSL --retry 3 -o p.tar.bz2 \
+        "https://repo.anaconda.com/pkgs/free/linux-64/$p.tar.bz2"; \
+      tar xjf p.tar.bz2 lib; rm p.tar.bz2; \
+    done
+RUN pip2 uninstall -y tensorflow \
+ && pip2 install --no-cache-dir "numpy==1.16.6" "protobuf==3.17.3" "tensorflow-gpu==1.4.1"
+ENV LD_LIBRARY_PATH=/opt/cuda8/lib
+USER demo

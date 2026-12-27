@@ -1,0 +1,8 @@
+<!-- The authors' button_tracker.launch with img_only=true and all four images. -->
+<launch>
+  <node pkg="button_tracker" type="button_tracker.py" name="button_tracker" output="screen">
+    <param name="img_only" value="true"/>
+    <param name="image_path" value="$(find button_tracker)/test_samples"/>
+    <param name="image_number" value="4"/>
+  </node>
+</launch>
